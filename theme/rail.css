@@ -85,6 +85,29 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
+/* La puce du bouton myATC : ce que my.Admin attend de vous, visible depuis
+   n'importe quelle application. L'orange est celui du compte des nouvelles
+   (.bloc-compte) — la même information ne prend pas deux couleurs.
+   `rail-home` passe en `relative` pour la porter ; cela ne déplace pas le
+   filet d'accent de `.is-current`, qui se positionnait déjà contre le bouton. */
+.rail-home { position: relative; }
+.rail-puce {
+  position: absolute; top: 4px; right: 6px; min-width: 15px; height: 15px;
+  padding: 0 3px; border-radius: 999px;
+  background: var(--atc-orange); color: #fff;
+  font-size: 9px; font-weight: 800; line-height: 15px; text-align: center;
+  font-variant-numeric: tabular-nums;
+  /* Un liseré de la couleur de la bande : sur un fond sombre, une pastille
+     collée à l'icône se lit comme une bavure. */
+  box-shadow: 0 0 0 2px var(--barre);
+}
+
+/* Pour qui lit l'écran plutôt que de le regarder. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
 .rail-sep { width: 24px; height: 1px; margin: var(--ed2) 0; background: rgba(255, 255, 255, .10); flex-shrink: 0; }
 
 /* La version de l'outil ouvert, en pied de colonne (api/version). Un lien vers
@@ -104,6 +127,21 @@
 .rail-version-etat.est-a-jour { background: #5DA824; opacity: 1; }
 .rail-version-etat.est-en-retard { background: #E8A33D; opacity: 1; }
 .rail-version-etat.est-non-pousse { background: transparent; box-shadow: inset 0 0 0 1.5px #E8A33D; opacity: 1; }
+/* Une version plus récente est en ligne : la pastille bat doucement, le temps
+   qu'on la voie, et s'arrête. Un clignotement permanent dans le coin de
+   l'écran se fait détester, puis ignorer.
+
+   RAPATRIÉE DEPUIS mc-cctp LE 01/12/2026. Elle n'y vivait qu'en copie inline,
+   avec la fonction `versionNouvelle` de son rail.js — née du constat de David
+   Lecomte : après une mise en ligne, un onglet resté ouvert sert encore
+   l'ancien code et on cherche un changement qui n'y est pas. Le premier
+   `theme:apps` venu l'aurait effacée sans un mot, laissant la fonction sans
+   style. Une fonctionnalité qui ne remonte pas à la source est une
+   fonctionnalité en sursis. */
+.rail-version-etat.est-a-recharger { background: #2F6FEB; opacity: 1; animation: rail-battement 1.2s ease-in-out 6; }
+.rail-version.est-a-recharger { opacity: 1; color: #9DC2FF; font-weight: 700; }
+@keyframes rail-battement { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .rail-version-etat.est-a-recharger { animation: none; } }
 @media (max-width: 900px) { .rail-version { display: none; } }
 
 
