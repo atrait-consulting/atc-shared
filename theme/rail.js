@@ -130,7 +130,14 @@
     a_jour:     ['est-a-jour', 'À jour : c\'est la dernière version de main sur GitHub'],
     en_retard:  ['est-en-retard', 'Pas la dernière version'],
     diverge:    ['est-en-retard', 'Pas la dernière version'],
-    non_pousse: ['est-non-pousse', 'Déployé, pas encore poussé sur GitHub']
+    non_pousse: ['est-non-pousse', 'Déployé, pas encore poussé sur GitHub'],
+    /* Les états où la comparaison n'a pas pu se faire. Les taire laissait la
+       pastille grise sans explication : celle d'ODYT l'est restée du 23/11 au
+       11/12/2026 parce que son dépôt manquait au jeton du portail. */
+    sans_acces:    ['est-sans-acces', 'Version non comparée : le jeton GitHub du portail ne voit pas ce dépôt (à ajouter au jeton)'],
+    non_configure: ['est-sans-acces', 'Version non comparée : jeton GitHub non posé sur le portail'],
+    inconnu:       ['', 'Version non comparée : commit inconnu (construit hors Vercel)'],
+    injoignable:   ['', 'Version non comparée : GitHub injoignable']
   };
   fetch('api/version', { credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : null; })
@@ -160,7 +167,7 @@
         .then(function (g) {
           var e = g && ETATS[g.etat];
           if (!e) return;
-          a.querySelector('.rail-version-etat').classList.add(e[0]);
+          if (e[0]) a.querySelector('.rail-version-etat').classList.add(e[0]);
           var detail = e[1];
           if (g.retard) detail += ' : ' + g.retard + ' commit' + (g.retard > 1 ? 's' : '') + ' sur main pas encore déployé' + (g.retard > 1 ? 's' : '');
           if (g.dernier) detail += '\nDernier sur main : ' + g.dernier.commit + ' · ' + g.dernier.message;
