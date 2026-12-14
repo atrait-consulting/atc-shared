@@ -38,12 +38,31 @@
  *   fait JAMAIS échouer l'action qui l'a déclenché : on ne refuse pas un
  *   congé parce que Slack est en panne.
  *
- * CE QUE CE MODULE NE FAIT PAS
- *   Il ne crée pas son client Supabase. L'application lui passe le sien —
- *   celui de la session en cours, ou un client privilégié le jour où la file
- *   se videra par une tâche planifiée. Deux raisons : le paquet partagé n'a
- *   pas à choisir l'identité sous laquelle on expédie, et un `import` de
- *   `next/headers` ici rendrait le module inutilisable hors d'une requête.
+ * IL FAUT UN CLIENT PRIVILÉGIÉ, ET CE N'EST PLUS AU CHOIX (11/12/2026)
+ *   Ce module ne crée pas son client Supabase — un `import` de `next/headers`
+ *   ici rendrait le module inutilisable hors d'une requête. Mais l'identité
+ *   sous laquelle on expédie, elle, est tranchée : `envoyerEnAttente` exige un
+ *   client `service_role`.
+ *
+ *   La raison est que vider la file demande de LIRE le texte de messages
+ *   adressés à d'autres personnes. Tant que chaque application la vidait avec
+ *   la session de la personne connectée, `public.notif_file()` devait être
+ *   exécutable par `authenticated` : n'importe qui sur la plateforme pouvait
+ *   lire deux jours de file. C'est le constat ACC-02 de l'audit du 11/12, et
+ *   la migration 0233 a retiré ce droit.
+ *
+ *   Un seul projet détient la clé — le portail — et c'est lui qui appelle
+ *   cette fonction, depuis `mc-hub/src/lib/notif.ts`. Une application qui veut
+ *   notifier pose son message en base et demande
+ *   `POST /api/notif/vider` au portail, depuis le navigateur de la personne,
+ *   en chemin relatif : rien à configurer, aucune clé à détenir, et elle ne
+ *   voit pas un seul message.
+ *
+ *   `notifier(client)` a donc disparu — elle prenait le client de la session
+ *   appelante, ce qui est exactement ce qu'on ferme. Sa suppression est
+ *   volontairement une RUPTURE : une application qui monte cette version sans
+ *   changer son appel ne compile plus, au lieu de notifier en silence par un
+ *   chemin qu'on a condamné.
  */
 /** Le strict nécessaire : ce que le module appelle sur le client Supabase. */
 export type ClientNotif = {
@@ -71,18 +90,18 @@ export declare function jetonPropre(): {
 /**
  * Vide la file des messages en attente.
  *
- * Appelée après chaque action qui crée des notifications, sans être attendue :
- * l'utilisateur n'a pas à patienter pendant que Slack répond.
+ * ⚠️ `supabase` DOIT être un client `service_role`. Depuis la migration 0233,
+ * `public.notif_file()` n'est plus exécutable par `authenticated` : un client
+ * de session repart ici avec « permission denied » et zéro message envoyé,
+ * sans que rien ne casse à l'écran — donc sans que personne ne le voie. Le
+ * seul appelant légitime est `viderLaFile()` du portail.
+ *
+ * N'est jamais attendue par l'utilisateur : Slack peut prendre son temps.
  */
 export declare function envoyerEnAttente(supabase: ClientNotif): Promise<{
     envoyes: number;
     raison?: string;
 }>;
-/**
- * À appeler après une action. Ne lève jamais, et ne se fait jamais attendre :
- * une panne de Slack ne doit pas empêcher de poser ou de valider un congé.
- */
-export declare function notifier(supabase: ClientNotif): void;
 /**
  * Un essai, pour savoir si la chaîne tient de bout en bout.
  *
