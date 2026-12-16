@@ -49,6 +49,15 @@
     'parapheur': '<path d="M9.5 10.5V7a2.5 2.5 0 0 1 5 0v3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M5 14.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2V17H5v-2.5z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M7 20.5h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />',
     'projet': '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-10z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M8 12.5h8M8 15.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />',
     'rh': '<path d="M4.5 7.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-12a1.5 1.5 0 0 1-1.5-1.5v-11z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M4.5 10.5h15M8.5 4.5v4M15.5 4.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M9 14.8l2.1 2.1 4-4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />',
+    /* KITT : une caisse à outils — la famille entière, pas un outil.
+       Ni calculatrice (my.Admin porte déjà un rectangle à lignes) ni clé
+       plate, qui à 34 px se lit comme un trait. */
+    'kitt': '<path d="M9 6.5V5.9A1.6 1.6 0 0 1 10.6 4.3h2.8A1.6 1.6 0 0 1 15 5.9v.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <rect x="3.5" y="6.5" width="17" height="13.2" rx="1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M3.5 12.6h17M10.3 12.6v2.1h3.4v-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />',
+    /* ODYT : le presse-papiers du relevé sur site, et la trace de ce qu'on
+       y mesure. Repris tel quel de mc-hub (AppIcone), y compris son refus
+       d'une coche : my.Admin en porte déjà une, et à cette taille deux
+       icônes à coche se confondent. */
+    'odyt': '<path d="M7 5.5H5.5A1.5 1.5 0 0 0 4 7v12a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V7a1.5 1.5 0 0 0-1.5-1.5H17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <rect x="8.5" y="3" width="7" height="4.5" rx="1.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M7.8 16.4l2.6-3.2 2.1 2.1 3.7-4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />',
     'sonar': '<path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />',
     'visas': '<path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M14 3.5V8h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /> <path d="M9.2 14.2l2.1 2.1 3.7-4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />',
   };
@@ -98,12 +107,51 @@
   nav.appendChild(pave);
 
   document.body.insertBefore(nav, document.body.firstChild);
+
   if (cible) cible.classList.add('has-rail');
+
+  /* ── La puce du bouton myATC ───────────────────────────────
+     Ce que my.Admin attend de vous, visible SANS quitter l'outil ouvert
+     (Julien, 01/12/2026). C'est tout l'intérêt : sur l'accueil du portail les
+     demandes sont écrites en toutes lettres juste en dessous ; ici, elles
+     sont invisibles.
+
+     LE NOMBRE VOYAGE AVEC `api/apps`, la route de l'application elle-même.
+     Première version : un appel vers une `/api/nouvelles` du portail — un
+     appel `/api/…` nu, que le contrat d'intégration interdit (relatif ou
+     préfixé, jamais la racine). La règle est bonne, et le bon dessin est
+     aussi le plus simple : un aller-retour au lieu de deux, et aucune route
+     du portail écrite dans le code d'une application.
+
+     Elle ne compte que les demandes de my.Admin, et vaut zéro pour qui n'a
+     pas l'application. Échec silencieux, comme le reste de cette colonne. */
+  function poserPuce(n) {
+    if (!n || n < 1) return;
+    var maison = nav.querySelector('.rail-home');
+    if (!maison) return;
+    var puce = document.createElement('span');
+    puce.className = 'rail-puce';
+    puce.setAttribute('aria-hidden', 'true');
+    puce.textContent = n > 9 ? '9+' : String(n);
+    maison.appendChild(puce);
+    maison.title = 'myATC — ' + n + ' demande(s) vous attendent dans my.Admin';
+    /* Le nombre est dans le titre pour la souris et répété ici pour qui lit
+       l'écran : la puce est `aria-hidden`, un « 3 » nu annoncé au milieu
+       d'une barre de navigation ne veut rien dire. */
+    var lu = document.createElement('span');
+    lu.className = 'sr-only';
+    lu.textContent = n + ' demande(s) en attente dans my.Admin';
+    maison.appendChild(lu);
+  }
 
   fetch('api/apps', { credentials: 'same-origin' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
-      if (!d || !d.apps || !d.apps.length) return;
+      if (!d) return;
+      /* La puce ne fait pas partie de la liste : elle se pose sur le bouton
+         myATC, déjà en place. Donc avant le retour anticipé ci-dessous. */
+      poserPuce(d.attente);
+      if (!d.apps || !d.apps.length) return;
 
       var sep = document.createElement('span');
       sep.className = 'rail-sep';
